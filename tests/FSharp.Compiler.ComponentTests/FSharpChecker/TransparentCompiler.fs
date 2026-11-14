@@ -463,7 +463,7 @@ let ``A cached file result does not keep its type check sink when background res
                     let key = keys |> Seq.find (fun kv -> kv.Key.Contains "FileA") |> _.Value
                     let resultForA = checker.Caches.TcIntermediate.TryGet(key, fun _ -> true)
                     Assert.True(resultForA.IsSome, "A's file result should still be cached")
-                    Assert.True(resultForA.Value.sink.TryGet().IsNone, "A's type check sink should have been released")
+                    Assert.True(resultForA.Value.retained.TryGet().IsNone, "A's type check sink should have been released")
                 })
         } |> ignore
     finally
@@ -573,8 +573,8 @@ let ``A cached file result does not keep its typed implementation when backgroun
                     let key = keys |> Seq.find (fun kv -> kv.Key.Contains "FileA") |> _.Value
                     let resultForA = checker.Caches.TcIntermediate.TryGet(key, fun _ -> true)
                     Assert.True(resultForA.IsSome, "A's file result should still be cached")
-                    Assert.True(resultForA.Value.implFile.IsSome, "A's file result should have an implementation holder")
-                    Assert.True(resultForA.Value.implFile.Value.TryGet().IsNone, "A's typed implementation should have been released")
+                    Assert.True(resultForA.Value.implFileHolder.IsSome, "A's file result should have an implementation holder")
+                    Assert.True(resultForA.Value.implFileHolder.Value.TryGet().IsNone, "A's typed implementation should have been released")
                 })
         } |> ignore
     finally
