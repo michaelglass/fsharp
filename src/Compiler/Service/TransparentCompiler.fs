@@ -159,6 +159,10 @@ type internal TcIntermediate =
         tcDependencyFiles: string list
 
         mutable sink: TcIntermediateSink
+
+        /// The checked contents of an implementation file; None for a signature file or a failed check
+
+        implFile: ImplFileHolder option
     }
 
 /// Things we need to start parsing and checking files for a given project snapshot
@@ -1593,8 +1597,8 @@ type internal TransparentCompiler
                 try
                     //do! maxParallelismSemaphore.WaitAsync(ct) |> NodeCode.AwaitTask
 
-                    let! finisher =
-                        CheckOneInputWithCallback
+                    let! finisher, implFile =
+                        CheckOneInputWithCallbackAndImplFile
                             nodeToCheck
                             ((fun () -> hadParseErrors || diagnosticsLogger.CheckForRealErrorsIgnoringWarnings),
                              tcConfig,
@@ -1619,6 +1623,7 @@ type internal TransparentCompiler
                             tcDiagnosticsRev = [ errHandler.CollectedPhasedDiagnostics ]
                             tcDependencyFiles = [ fileName ]
                             sink = TcIntermediateSink.Kept sink
+                            implFile = implFile
                         }
                 finally
                     ()

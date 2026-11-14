@@ -78,6 +78,9 @@ type internal TcIntermediate =
         tcDiagnosticsRev: PhasedDiagnostic array list
         tcDependencyFiles: string list
         mutable sink: TcIntermediateSink
+
+        /// The checked contents of an implementation file; None for a signature file or a failed check
+        implFile: ImplFileHolder option
     }
 
 /// Things we need to start parsing and checking files for a given project snapshot
